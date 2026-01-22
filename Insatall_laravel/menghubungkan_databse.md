@@ -14,6 +14,14 @@ sudo apt update
 sudo apt install mysql-server
 ```
 
+## ubah use dan juga password
+
+```
+CREATE USER 'fans'@'localhost' IDENTIFIED BY 'frans1234';
+GRANT ALL PRIVILEGES ON laravel_db.* TO 'frans'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
 3. Amankan instalasi:
 
 ```bash
