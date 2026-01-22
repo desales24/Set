@@ -1,13 +1,9 @@
----
-
 # 📌 KONDISI AWAL
 
-* OS: **Windows + WSL (Ubuntu)**
-* Shell: **ZSH**
-* Target: **Laravel terinstall via `laravel installer`**
-* Cara kerja: **PAKAI USER (BUKAN ROOT)**
-
----
+- OS: **Windows + WSL (Ubuntu)**
+- Shell: **ZSH**
+- Target: **Laravel terinstall via `laravel installer`**
+- Cara kerja: **PAKAI USER (BUKAN ROOT)**
 
 ## 0️⃣ Pastikan Pakai USER (Bukan root)
 
