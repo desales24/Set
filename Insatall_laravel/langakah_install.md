@@ -1,158 +1,116 @@
-# 📌 KONDISI AWAL
+# 📌 Instalasi Laravel via Root
 
-- OS: **Windows + WSL (Ubuntu)**
-- Shell: **ZSH**
-- Target: **Laravel terinstall via `laravel installer`**
-- Cara kerja: **PAKAI USER (BUKAN ROOT)**
-
-## 0️⃣ Pastikan Pakai USER (Bukan root)
-
+## 0️⃣ Masuk ke Root
 ```bash
+sudo -i
 whoami
 ```
+✅ Harus muncul `root`
 
-✅ Harus **bukan `root`**
-
-Kalau masih root:
-
-```bash
-exit
-```
-
----
 
 ## 1️⃣ Update Ubuntu
-
 ```bash
-sudo apt update && sudo apt upgrade -y
+apt update && apt upgrade -y
 ```
 
 ---
 
 ## 2️⃣ Install PHP 8.2 + Extension
-
-Laravel butuh **PHP ≥ 8.2**
-
 ```bash
-sudo apt install -y software-properties-common
-sudo add-apt-repository ppa:ondrej/php -y
-sudo apt update
+apt install -y software-properties-common
+add-apt-repository ppa:ondrej/php -y
+apt update
 ```
 
 ```bash
-sudo apt install -y \
+apt install -y \
 php8.2 php8.2-cli php8.2-common php8.2-mbstring \
 php8.2-xml php8.2-bcmath php8.2-curl php8.2-zip unzip curl
 ```
 
 Cek:
-
 ```bash
 php -v
 ```
 
 ---
 
-## 3️⃣ Install Composer (BENAR & AMAN)
-
+## 3️⃣ Install Composer (Global untuk Root)
 ```bash
-cd ~
+cd /root
 curl -sS https://getcomposer.org/installer | php
-sudo mv composer.phar /usr/local/bin/composer
+mv composer.phar /usr/local/bin/composer
 ```
 
 Cek:
-
 ```bash
 composer -V
 ```
 
-⚠️ **Composer dijalankan TANPA sudo**
+⚠️ Karena root, composer bisa dijalankan langsung tanpa `sudo`.
 
 ---
 
-## 4️⃣ Install Laravel Installer (GLOBAL)
-
+## 4️⃣ Install Laravel Installer (Global untuk Root)
 ```bash
 composer global require laravel/installer
 ```
 
 Installer akan terpasang di:
-
 ```
-~/.config/composer/vendor/bin/laravel
+/root/.config/composer/vendor/bin/laravel
 ```
 
 ---
 
-## 5️⃣ Konfigurasi PATH untuk ZSH (WAJIB)
-
-Buka config ZSH:
-
+## 5️⃣ Konfigurasi PATH untuk ZSH (Root)
+Edit config ZSH root:
 ```bash
-nano ~/.zshrc
+nano /root/.zshrc
 ```
 
-Tambahkan **di BARIS PALING BAWAH**:
-
+Tambahkan di baris paling bawah:
 ```bash
-export PATH="$HOME/.config/composer/vendor/bin:$PATH"
+export PATH="/root/.config/composer/vendor/bin:$PATH"
 ```
 
-Simpan → keluar
-
-Reload ZSH:
-
+Reload:
 ```bash
-source ~/.zshrc
+source /root/.zshrc
 ```
 
 ---
 
 ## 6️⃣ Test Laravel Installer
-
 ```bash
 laravel -V
 ```
-
-✅ Jika muncul versi → **SUKSES**
+✅ Jika muncul versi → sukses
 
 ---
 
 ## 7️⃣ Buat Project Laravel
-
 ```bash
-cd ~
+cd /root
 laravel new belajar-laravel
 ```
-
-Pilih:
-
-* Starter kit → `none` / `breeze`
-* Testing → `phpunit`
-* Git → optional
 
 ---
 
 ## 8️⃣ Jalankan Laravel
-
 ```bash
 cd belajar-laravel
 php artisan serve
 ```
 
-Buka di browser Windows:
-
+Akses di browser Windows:
 ```
 http://localhost:8000
 ```
 
-🎉 **Laravel sudah jalan**
-
 ---
 
 ## 9️⃣ Struktur Folder Penting
-
 | Folder                 | Fungsi     |
 | ---------------------- | ---------- |
 | `routes/web.php`       | routing    |
@@ -162,32 +120,17 @@ http://localhost:8000
 
 ---
 
-## 🔟 Aturan Penting (WAJIB TAU)
-
-✅ Jangan pakai `sudo` untuk:
-
-* composer
-* laravel
-* php artisan
-
-❌ Jangan simpan project di:
-
-```
-/mnt/c/
-```
-
-✅ Simpan di:
-
-```
-/home/username/
-```
+## 🔟 Catatan Penting
+- ✅ Semua dijalankan sebagai root
+- ❌ Tidak perlu `sudo` lagi
+- ⚠️ **Risiko keamanan lebih tinggi** jika project disimpan dan dijalankan dengan root
+- ✅ Simpan project di `/root/` atau folder lain yang dimiliki root, **jangan di `/mnt/c/`**
 
 ---
 
-## 🧠 RINGKASAN SUPER SINGKAT
-
+## 🧠 Ringkasan Super Singkat (Root Version)
 ```text
-User biasa ✔
+Root ✔
 PHP 8.2 ✔
 Composer ✔
 Laravel Installer ✔
@@ -197,3 +140,7 @@ php artisan serve ✔
 ```
 
 ---
+
+👉 Jadi, instalasi root lebih sederhana karena tidak ada isu permission. Tapi secara praktik, Laravel **lebih aman dijalankan dengan user biasa**.  
+
+Mau saya buatkan **perbandingan tabel kelebihan/kekurangan instalasi root vs user biasa** biar lebih jelas?
