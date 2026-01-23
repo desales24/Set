@@ -1,50 +1,43 @@
-# 🟢 Langkah Instalasi MySQL + Laravel Connection
-
-## **1️⃣ Install MySQL Server (Root)**
+## **1️⃣ Install MySQL Server (root)**
 
 ```bash
 sudo apt update
 sudo apt install -y mysql-server
 sudo systemctl enable --now mysql
-```
-
-Cek status MySQL:
-
-```bash
 sudo systemctl status mysql
 ```
 
-✅ Harus muncul `active (running)`
+✅ Pastikan muncul `active (running)`
 
 ---
 
-## **2️⃣ Amankan Instalasi MySQL**
+## **2️⃣ Amankan MySQL**
 
 ```bash
 sudo mysql_secure_installation
 ```
 
-Jawab **“Y” semua** (Yes) untuk opsi berikut:
+Jawab **“Y”** semua:
 
-1. Set root password
-2. Hapus user anonim
-3. Nonaktifkan login root dari remote
-4. Hapus database test
-5. Reload privilege tables
+* Set root password
+* Hapus user anonim
+* Nonaktifkan login root dari remote
+* Hapus database test
+* Reload privilege tables
 
-> Catatan: ingat password root yang kamu buat.
+> Catatan: simpan password root MySQL.
 
 ---
 
 ## **3️⃣ Buat Database & User Laravel**
 
-Masuk MySQL sebagai root:
+Masuk MySQL root:
 
 ```bash
 sudo mysql -u root -p
 ```
 
-Lalu jalankan perintah SQL berikut:
+Lalu jalankan SQL:
 
 ```sql
 CREATE DATABASE laravel_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -58,44 +51,17 @@ EXIT;
 
 ---
 
-## **4️⃣ Buat Project Laravel (User Dev)**
+## **4️⃣ Konfigurasi Laravel untuk MySQL (user dev)**
 
-### Masuk user dev:
+Masuk dev:
 
 ```bash
 su - dev
-whoami
-```
-
-✅ Output: `dev`
-
-### Install Laravel (jika belum):
-
-```bash
-composer global require laravel/installer
-export PATH="$HOME/.config/composer/vendor/bin:$PATH"
-laravel -V
-```
-
-### Buat project baru:
-
-```bash
-cd ~
-laravel new belajar-laravel
-cd belajar-laravel
-```
-
----
-
-## **5️⃣ Konfigurasi Database Laravel**
-
-Buka file `.env` di project:
-
-```bash
+cd ~/belajar-laravel
 nano .env
 ```
 
-Ubah bagian database sesuai MySQL yang dibuat:
+Ubah bagian database:
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -106,27 +72,21 @@ DB_USERNAME=laravel_user
 DB_PASSWORD=passwordku
 ```
 
-Simpan dan keluar (`CTRL+O`, `ENTER`, `CTRL+X` di nano).
+Simpan dan keluar.
 
 ---
 
-## **6️⃣ Cek Koneksi & Jalankan Migration**
+## **5️⃣ Cek Koneksi & Jalankan Migration**
 
 ```bash
 php artisan migrate
 ```
 
-* Jika muncul:
-
-```
-Migration table created successfully.
-```
-
-→ Laravel sudah berhasil terhubung ke MySQL.
+✅ Jika muncul `Migration table created successfully` → koneksi berhasil.
 
 ---
 
-## **7️⃣ Test Koneksi via Browser (Opsional)**
+## **6️⃣ Test Koneksi via Browser (Opsional)**
 
 Tambahkan route di `routes/web.php`:
 
@@ -141,7 +101,7 @@ Route::get('/db-test', function() {
 });
 ```
 
-Buka browser:
+Akses:
 
 ```
 http://127.0.0.1:8000/db-test
@@ -151,22 +111,13 @@ http://127.0.0.1:8000/db-test
 
 ---
 
-## **8️⃣ Troubleshooting**
+## **7️⃣ Troubleshooting**
 
-1. **Access denied**
+1. **Access denied** → pastikan `DB_USERNAME` & `DB_PASSWORD` di `.env` sama dengan MySQL.
+2. **Driver MySQL tidak ada** → install PHP extension:
 
-   * Pastikan `DB_USERNAME` & `DB_PASSWORD` di `.env` sama dengan MySQL.
-2. **Driver MySQL tidak ada**
-
-   * Install PHP MySQL extension:
-
-   ```bash
-   sudo apt install php8.3-mysql -y
-   ```
-
-   * Restart server atau reload artisan config:
-
-   ```bash
-   php artisan config:clear
-   php artisan cache:clear
-   ```
+```bash
+sudo apt install php8.3-mysql -y
+php artisan config:clear
+php artisan cache:clear
+```

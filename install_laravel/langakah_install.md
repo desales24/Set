@@ -1,14 +1,10 @@
-# 🧱 KONDISI AKHIR 
+# 🧱 KONDISI AKHIR
 
-* Login **selalu root**
+* Login **selalu user**
 * **PHP & sistem** → root
 * **Composer & Laravel** → user `dev`
-* **Shell user** → bash (default)
-* Tidak ada zsh di user
-
-# 🔰 TAHAP 2 — SETUP LENGKAP (PHP 8.3, TANPA ZSH UNTUK USER)
-
----
+* **Shell user** → Zsh (root & dev)
+* **Zsh Plugins** → autosuggestions + syntax highlighting
 
 ## 0️⃣ Masuk Root
 
@@ -40,7 +36,8 @@ apt update
 ```bash
 apt install -y \
 php8.3 php8.3-cli php8.3-common php8.3-mbstring \
-php8.3-xml php8.3-bcmath php8.3-curl php8.3-zip unzip curl
+php8.3-xml php8.3-bcmath php8.3-curl php8.3-zip \
+unzip curl git
 ```
 
 Cek versi:
@@ -49,7 +46,7 @@ Cek versi:
 php -v
 ```
 
-✅ Harus muncul **PHP 8.3.x**
+✅ PHP 8.3.x
 
 ---
 
@@ -57,34 +54,131 @@ php -v
 
 ```bash
 adduser dev
+usermod -aG sudo dev   # opsional
 ```
 
-(Optional, aman):
-
-```bash
-usermod -aG sudo dev
-```
-
-📌 Shell default otomatis **/bin/bash**.
+📌 Shell masih **bash** (akan diganti di tahap Install Zsh)
 
 ---
 
-## 4️⃣ Install Composer **SEBAGAI USER DEV**
+# 🐚 4️⃣ INSTALL ZSH (SEMUA LANGKAH ZSH DI SINI)
 
-Masuk ke user:
+> **Tidak ada langkah Zsh di luar point ini**
+
+Lakukan **langkah yang sama untuk root dan dev**.
+
+---
+
+### 4.1 Install Zsh
+
+#### Root
+
+```bash
+sudo apt install zsh
+```
+
+#### User Dev
 
 ```bash
 su - dev
-whoami
+sudo apt install zsh
 ```
-
-✅ `dev`
 
 ---
 
-### 🔹 Install Composer Lokal (User Dev, BASH)
+### 4.2 Install Oh My Zsh
+
+#### Root
 
 ```bash
+sudo -i
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+```
+
+📌 Saat diminta → pilih **Yes** (jadikan Zsh default shell)
+
+---
+
+#### User Dev
+
+```bash
+su - dev
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+```
+
+📌 Pilih **Yes**
+
+---
+
+### 4.3 Download Plugin Zsh
+
+#### User Dev
+
+```bash
+git clone https://github.com/zsh-users/zsh-autosuggestions.git \
+$ZSH_CUSTOM/plugins/zsh-autosuggestions
+
+git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
+$ZSH_CUSTOM/plugins/zsh-syntax-highlighting
+```
+
+---
+
+#### Root
+
+```bash
+sudo -i
+git clone https://github.com/zsh-users/zsh-autosuggestions.git \
+$ZSH_CUSTOM/plugins/zsh-autosuggestions
+
+git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
+$ZSH_CUSTOM/plugins/zsh-syntax-highlighting
+```
+
+---
+
+### 4.4 Konfigurasi Zsh
+
+Lakukan di **root & dev**.
+
+```bash
+nano ~/.zshrc
+```
+
+Cari:
+
+```text
+plugins=(git)
+```
+
+Ganti menjadi:
+
+```text
+plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
+```
+
+---
+
+### 4.5 Memuat Ulang Zsh
+
+```bash
+source ~/.zshrc
+```
+
+Cek:
+
+```bash
+echo $SHELL
+```
+
+✅ `/usr/bin/zsh`
+
+---
+
+## 5️⃣ Install Composer (User Dev)
+
+```bash
+su - dev
 cd ~
 curl -sS https://getcomposer.org/installer | php
 mkdir -p ~/.local/bin
@@ -92,57 +186,33 @@ mv composer.phar ~/.local/bin/composer
 chmod +x ~/.local/bin/composer
 ```
 
----
-
-### 🔹 Set PATH Composer di `.bashrc` (User Dev)
+Tambahkan PATH ke `.zshrc` dev:
 
 ```bash
-nano ~/.bashrc
+nano ~/.zshrc
 ```
-
-Tambahkan di baris paling bawah:
 
 ```bash
 export PATH="$HOME/.local/bin:$HOME/.config/composer/vendor/bin:$PATH"
 ```
 
-Reload `.bashrc`:
-
 ```bash
-source ~/.bashrc
-```
-
-Cek:
-
-```bash
+source ~/.zshrc
 composer -V
 ```
 
-✅ Jika muncul versi → OK
-
 ---
 
-## 5️⃣ Install Laravel Installer (User Dev)
+## 6️⃣ Install Laravel Installer (User Dev)
 
 ```bash
 composer global require laravel/installer
-```
-
-Cek:
-
-```bash
 laravel -V
-```
-
-Lokasi:
-
-```
-/home/dev/.config/composer/vendor/bin/laravel
 ```
 
 ---
 
-## 6️⃣ Buat & Jalankan Project Laravel (User Dev)
+## 7️⃣ Buat & Jalankan Project Laravel (User Dev)
 
 ```bash
 cd ~
@@ -151,7 +221,7 @@ cd belajar-laravel
 php artisan serve
 ```
 
-Akses di:
+Akses:
 
 ```
 http://localhost:8000
@@ -159,81 +229,40 @@ http://localhost:8000
 
 ---
 
-## 7️⃣ Kembali ke Root
-
-```bash
-exit
-whoami
-```
-
-✅ `root`
-
----
-
-# 🔁 CARA PAKAI SEHARI-HARI (LOGIN ROOT)
-
-Jalankan Composer / Laravel dari Root:
+## 🔁 Cara Pakai Sehari-hari (Login Root)
 
 ```bash
 su - dev -c "composer install"
 su - dev -c "laravel new app"
-```
-
-Artisan:
-
-```bash
 cd /home/dev/app
 su - dev -c "php artisan serve"
 ```
 
 ---
 
-## 🔥 OPSIONAL: Alias di Root
-
-Edit:
+## 🔥 Opsional: Alias di Root (Zsh)
 
 ```bash
-nano /root/.bashrc  # karena root pakai bash
+nano /root/.zshrc
 ```
-
-Tambah:
 
 ```bash
 alias composer='su - dev -c composer'
 alias laravel='su - dev -c laravel'
-alias artisan='su - dev -c php artisan'
+alias artisan='su - dev -c "php artisan"'
 ```
 
-Reload:
-
 ```bash
-source /root/.bashrc
-```
-
-Sekarang bisa:
-
-```bash
-composer install
-laravel new test
-artisan serve
+source ~/.zshrc
 ```
 
 ---
 
-# 🚫 JANGAN DILAKUKAN
-
-❌ Install composer di root
-❌ `COMPOSER_ALLOW_SUPERUSER=1`
-❌ Project Laravel di `/root`
-❌ chmod 777
-
----
-
-# 🧠 RINGKASAN AKHIR
+## 🧠 RINGKASAN AKHIR
 
 ```text
-Root  → PHP 8.3, apt, system
-Dev   → Composer, Laravel
-Shell → bash (dev)
-PATH  → ~/.local/bin + ~/.config/composer/vendor/bin
+Zsh → SEMUA di Point 4
+Root → PHP, system, Zsh
+Dev  → Composer, Laravel, Zsh
+Plugin → autosuggestions + syntax-highlighting
 ```
