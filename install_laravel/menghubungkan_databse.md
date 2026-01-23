@@ -1,51 +1,50 @@
-# **Langkah Full Laravel + MySQL (Development, Ubuntu) – Versi Lengkap**
+# 🟢 Langkah Instalasi MySQL + Laravel Connection
 
-## **1. Update & Upgrade Sistem**
-
-Sebelum mulai, pastikan sistem up-to-date:
+## **1️⃣ Install MySQL Server (Root)**
 
 ```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install software-properties-common -y
+sudo apt update
+sudo apt install -y mysql-server
+sudo systemctl enable --now mysql
 ```
+
+Cek status MySQL:
+
+```bash
+sudo systemctl status mysql
+```
+
+✅ Harus muncul `active (running)`
 
 ---
 
-## **2. Install MySQL**
-
-1. Install MySQL Server:
-
-```bash
-sudo apt install mysql-server -y
-```
-
-2. Amankan instalasi:
+## **2️⃣ Amankan Instalasi MySQL**
 
 ```bash
 sudo mysql_secure_installation
 ```
 
-* Pilih “Y” untuk semua opsi
-* Buat root password
-* Hapus user anonim
-* Nonaktifkan login root dari remote
-* Hapus database test
-* Reload privilege tables
+Jawab **“Y” semua** (Yes) untuk opsi berikut:
 
-3. Cek status MySQL:
+1. Set root password
+2. Hapus user anonim
+3. Nonaktifkan login root dari remote
+4. Hapus database test
+5. Reload privilege tables
 
-```bash
-sudo systemctl status mysql
-sudo systemctl enable --now mysql
-```
+> Catatan: ingat password root yang kamu buat.
 
 ---
 
-## **3. Buat Database & User untuk Laravel**
+## **3️⃣ Buat Database & User Laravel**
+
+Masuk MySQL sebagai root:
 
 ```bash
 sudo mysql -u root -p
 ```
+
+Lalu jalankan perintah SQL berikut:
 
 ```sql
 CREATE DATABASE laravel_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -55,84 +54,48 @@ FLUSH PRIVILEGES;
 EXIT;
 ```
 
-> Gunakan charset `utf8mb4` supaya mendukung emoji & karakter internasional.
+> Ganti `passwordku` dengan password yang aman.
 
 ---
 
-## **4. Install PHP + Ekstensi Laravel**
+## **4️⃣ Buat Project Laravel (User Dev)**
 
-Laravel membutuhkan PHP minimal 8.x. Install PHP & ekstensi:
+### Masuk user dev:
 
 ```bash
-sudo apt install php php-cli php-mbstring php-bcmath php-xml php-curl php-mysql php-zip php-gd unzip curl git -y
+su - dev
+whoami
 ```
 
-Cek versi PHP:
+✅ Output: `dev`
+
+### Install Laravel (jika belum):
 
 ```bash
-php -v
+composer global require laravel/installer
+export PATH="$HOME/.config/composer/vendor/bin:$PATH"
+laravel -V
 ```
 
-> Opsional untuk development: install `php-xdebug` untuk debugging.
-
----
-
-## **5. Install Composer**
+### Buat project baru:
 
 ```bash
-sudo apt install composer -y
-```
-
-Cek versi:
-
-```bash
-composer -V
-```
-
-> Composer adalah dependency manager untuk Laravel.
-
----
-
-## **6. Install Node.js & NPM (Opsional untuk Frontend)**
-
-Laravel Mix dan asset compiling butuh Node.js:
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt install -y nodejs
-node -v
-npm -v
-```
-
-> Laravel 10+ biasanya kompatibel dengan Node 16+.
-
----
-
-## **7. Buat Project Laravel Baru**
-
-1. Masuk folder development:
-
-```bash
-mkdir -p ~/projects && cd ~/projects
-```
-
-2. Buat project Laravel:
-
-```bash
-composer create-project laravel/laravel myapp
-```
-
-3. Masuk ke folder project:
-
-```bash
-cd myapp
+cd ~
+laravel new belajar-laravel
+cd belajar-laravel
 ```
 
 ---
 
-## **8. Konfigurasi Database Laravel**
+## **5️⃣ Konfigurasi Database Laravel**
 
-Edit file `.env`:
+Buka file `.env` di project:
+
+```bash
+nano .env
+```
+
+Ubah bagian database sesuai MySQL yang dibuat:
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -143,76 +106,27 @@ DB_USERNAME=laravel_user
 DB_PASSWORD=passwordku
 ```
 
-> Pastikan environment development menggunakan `APP_ENV=local` dan `APP_DEBUG=true`.
+Simpan dan keluar (`CTRL+O`, `ENTER`, `CTRL+X` di nano).
 
 ---
 
-## **9. Jalankan Migration (Cek Koneksi)**
+## **6️⃣ Cek Koneksi & Jalankan Migration**
 
 ```bash
 php artisan migrate
 ```
 
-Jika sukses, akan muncul tabel default `users`, `password_resets`, dll.
+* Jika muncul:
+
+```
+Migration table created successfully.
+```
+
+→ Laravel sudah berhasil terhubung ke MySQL.
 
 ---
 
-## **10. Jalankan Laravel Development Server**
-
-```bash
-php artisan serve
-```
-
-Buka di browser: `http://127.0.0.1:8000` → halaman welcome Laravel muncul.
-
-> Opsional Apache/Nginx:
->
-> * Apache: `sudo apt install apache2 libapache2-mod-php -y`
-> * Nginx: `sudo apt install nginx php-fpm -y`
->
-> Jangan lupa setting `DocumentRoot` ke `myapp/public`.
-
----
-
-## **11. Install Laravel Breeze / Jetstream (Opsional)**
-
-Jika ingin fitur auth siap pakai:
-
-```bash
-composer require laravel/breeze --dev
-php artisan breeze:install
-npm install && npm run dev
-php artisan migrate
-```
-
----
-
-## **12. Konfigurasi Debugging & Logging**
-
-1. Pastikan di `.env`:
-
-```dotenv
-APP_ENV=local
-APP_DEBUG=true
-LOG_CHANNEL=stack
-```
-
-2. Opsional: install Xdebug:
-
-```bash
-sudo apt install php-xdebug -y
-```
-
-3. Cek:
-
-```bash
-php -v
-php -m | grep xdebug
-```
-
----
-
-## **13. Test Koneksi Database dari Browser**
+## **7️⃣ Test Koneksi via Browser (Opsional)**
 
 Tambahkan route di `routes/web.php`:
 
@@ -227,19 +141,32 @@ Route::get('/db-test', function() {
 });
 ```
 
-Buka `http://127.0.0.1:8000/db-test` → pastikan berhasil.
+Buka browser:
+
+```
+http://127.0.0.1:8000/db-test
+```
+
+✅ Muncul: **Koneksi MySQL berhasil!**
 
 ---
 
-## **14. (Opsional) Install Git & Buat Repository**
+## **8️⃣ Troubleshooting**
 
-```bash
-sudo apt install git -y
-git init
-git add .
-git commit -m "Initial commit"
-```
+1. **Access denied**
 
-> Berguna untuk version control dan kolaborasi.
+   * Pastikan `DB_USERNAME` & `DB_PASSWORD` di `.env` sama dengan MySQL.
+2. **Driver MySQL tidak ada**
 
-✅ **Sekarang Laravel + MySQL + Node.js + Composer siap untuk development di Ubuntu.**
+   * Install PHP MySQL extension:
+
+   ```bash
+   sudo apt install php8.3-mysql -y
+   ```
+
+   * Restart server atau reload artisan config:
+
+   ```bash
+   php artisan config:clear
+   php artisan cache:clear
+   ```
