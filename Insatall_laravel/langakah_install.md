@@ -138,9 +138,3 @@ PATH di .zshrc ✔
 laravel new ✔
 php artisan serve ✔
 ```
-
----
-
-👉 Jadi, instalasi root lebih sederhana karena tidak ada isu permission. Tapi secara praktik, Laravel **lebih aman dijalankan dengan user biasa**.  
-
-Mau saya buatkan **perbandingan tabel kelebihan/kekurangan instalasi root vs user biasa** biar lebih jelas?
