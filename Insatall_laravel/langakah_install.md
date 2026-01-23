@@ -1,21 +1,36 @@
-# 📌 Instalasi Laravel via Root
+# 🧱 KONDISI AKHIR YANG DITUJU
 
-## 0️⃣ Masuk ke Root
+* Login **selalu root**
+* **PHP & sistem** → root
+* **Composer & Laravel** → user `dev`
+* **Shell user** → bash (default)
+* Tidak ada zsh di user
+
+# 🔰 TAHAP 2 — SETUP LENGKAP (TANPA ZSH UNTUK USER)
+
+---
+
+## 0️⃣ Masuk Root
+
 ```bash
 sudo -i
 whoami
 ```
-✅ Harus muncul `root`
 
+✅ `root`
 
-## 1️⃣ Update Ubuntu
+---
+
+## 1️⃣ Update Sistem (Root)
+
 ```bash
 apt update && apt upgrade -y
 ```
 
 ---
 
-## 2️⃣ Install PHP 8.2 + Extension
+## 2️⃣ Install PHP 8.2 + Extension (Root)
+
 ```bash
 apt install -y software-properties-common
 add-apt-repository ppa:ondrej/php -y
@@ -29,112 +44,201 @@ php8.2-xml php8.2-bcmath php8.2-curl php8.2-zip unzip curl
 ```
 
 Cek:
+
 ```bash
 php -v
 ```
 
 ---
 
-## 3️⃣ Install Composer (Global untuk Root)
+## 3️⃣ Buat User Developer (Root)
+
 ```bash
-cd /root
+adduser dev
+```
+
+(Optional, tapi aman):
+
+```bash
+usermod -aG sudo dev
+```
+
+📌 Shell default otomatis **/bin/bash** → sesuai kebutuhan.
+
+---
+
+## 4️⃣ Install Composer **SEBAGAI USER DEV** (BASH)
+
+Masuk ke user:
+
+```bash
+su - dev
+whoami
+```
+
+✅ `dev`
+
+---
+
+### 🔹 Install Composer Local User
+
+```bash
+cd ~
 curl -sS https://getcomposer.org/installer | php
-mv composer.phar /usr/local/bin/composer
+```
+
+```bash
+mkdir -p ~/.local/bin
+mv composer.phar ~/.local/bin/composer
+chmod +x ~/.local/bin/composer
+```
+
+---
+
+### 🔹 Set PATH Composer (BASH USER)
+
+Edit `.bashrc`:
+
+```bash
+nano ~/.bashrc
+```
+
+Tambahkan di **baris paling bawah**:
+
+```bash
+export PATH="$HOME/.local/bin:$HOME/.config/composer/vendor/bin:$PATH"
+```
+
+Reload:
+
+```bash
+source ~/.bashrc
 ```
 
 Cek:
+
 ```bash
 composer -V
 ```
 
-⚠️ Karena root, composer bisa dijalankan langsung tanpa `sudo`.
+✅ Jika muncul versi → OK
 
 ---
 
-## 4️⃣ Install Laravel Installer (Global untuk Root)
+## 5️⃣ Install Laravel Installer (User Dev)
+
 ```bash
 composer global require laravel/installer
 ```
 
-Installer akan terpasang di:
-```
-/root/.config/composer/vendor/bin/laravel
-```
+Cek:
 
----
-
-## 5️⃣ Konfigurasi PATH untuk ZSH (Root)
-Edit config ZSH root:
-```bash
-nano /root/.zshrc
-```
-
-Tambahkan di baris paling bawah:
-```bash
-export PATH="/root/.config/composer/vendor/bin:$PATH"
-```
-
-Reload:
-```bash
-source /root/.zshrc
-```
-
----
-
-## 6️⃣ Test Laravel Installer
 ```bash
 laravel -V
 ```
-✅ Jika muncul versi → sukses
 
----
+Lokasi:
 
-## 7️⃣ Buat Project Laravel
-```bash
-cd /root
-laravel new belajar-laravel
+```
+/home/dev/.config/composer/vendor/bin/laravel
 ```
 
 ---
 
-## 8️⃣ Jalankan Laravel
+## 6️⃣ Buat & Jalankan Project Laravel (User Dev)
+
 ```bash
+cd ~
+laravel new belajar-laravel
 cd belajar-laravel
 php artisan serve
 ```
 
-Akses di browser Windows:
+Akses:
+
 ```
 http://localhost:8000
 ```
 
 ---
 
-## 9️⃣ Struktur Folder Penting
-| Folder                 | Fungsi     |
-| ---------------------- | ---------- |
-| `routes/web.php`       | routing    |
-| `app/Http/Controllers` | controller |
-| `resources/views`      | blade      |
-| `database/migrations`  | database   |
+## 7️⃣ Kembali ke Root
+
+```bash
+exit
+whoami
+```
+
+✅ `root`
 
 ---
 
-## 🔟 Catatan Penting
-- ✅ Semua dijalankan sebagai root
-- ❌ Tidak perlu `sudo` lagi
-- ⚠️ **Risiko keamanan lebih tinggi** jika project disimpan dan dijalankan dengan root
-- ✅ Simpan project di `/root/` atau folder lain yang dimiliki root, **jangan di `/mnt/c/`**
+# 🔁 CARA PAKAI SEHARI-HARI (LOGIN ROOT)
+
+## Jalankan Composer / Laravel dari Root
+
+```bash
+su - dev -c "composer install"
+su - dev -c "laravel new app"
+```
+
+Artisan:
+
+```bash
+cd /home/dev/app
+su - dev -c "php artisan serve"
+```
 
 ---
 
-## 🧠 Ringkasan Super Singkat (Root Version)
+## 🔥 OPSIONAL (BIAR ENAK): Alias di Root
+
+Edit:
+
+```bash
+nano /root/.zshrc   # atau ~/.bashrc kalau root pakai bash
+```
+
+Tambah:
+
+```bash
+alias composer='su - dev -c composer'
+alias laravel='su - dev -c laravel'
+alias artisan='su - dev -c php artisan'
+```
+
+Reload:
+
+```bash
+source /root/.zshrc
+```
+
+Sekarang:
+
+```bash
+composer install
+laravel new test
+artisan serve
+```
+
+😎 Root rasa user, tapi **aman & rapi**.
+
+---
+
+# 🚫 JANGAN DILAKUKAN
+
+❌ Install composer di root
+❌ `COMPOSER_ALLOW_SUPERUSER=1`
+❌ Project Laravel di `/root`
+❌ chmod 777
+
+---
+
+# 🧠 RINGKASAN AKHIR
+
 ```text
-Root ✔
-PHP 8.2 ✔
-Composer ✔
-Laravel Installer ✔
-PATH di .zshrc ✔
-laravel new ✔
-php artisan serve ✔
+Root  → PHP, apt, system
+Dev   → Composer, Laravel
+Shell → bash (dev)
+PATH  → ~/.local/bin + ~/.config/composer/vendor/bin
 ```
