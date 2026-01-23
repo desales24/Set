@@ -1,4 +1,4 @@
-# 🧱 KONDISI AKHIR YANG DITUJU
+# 🧱 KONDISI AKHIR 
 
 * Login **selalu root**
 * **PHP & sistem** → root
@@ -6,7 +6,7 @@
 * **Shell user** → bash (default)
 * Tidak ada zsh di user
 
-# 🔰 TAHAP 2 — SETUP LENGKAP (TANPA ZSH UNTUK USER)
+# 🔰 TAHAP 2 — SETUP LENGKAP (PHP 8.3, TANPA ZSH UNTUK USER)
 
 ---
 
@@ -29,7 +29,7 @@ apt update && apt upgrade -y
 
 ---
 
-## 2️⃣ Install PHP 8.2 + Extension (Root)
+## 2️⃣ Install PHP 8.3 + Extension (Root)
 
 ```bash
 apt install -y software-properties-common
@@ -39,15 +39,17 @@ apt update
 
 ```bash
 apt install -y \
-php8.2 php8.2-cli php8.2-common php8.2-mbstring \
-php8.2-xml php8.2-bcmath php8.2-curl php8.2-zip unzip curl
+php8.3 php8.3-cli php8.3-common php8.3-mbstring \
+php8.3-xml php8.3-bcmath php8.3-curl php8.3-zip unzip curl
 ```
 
-Cek:
+Cek versi:
 
 ```bash
 php -v
 ```
+
+✅ Harus muncul **PHP 8.3.x**
 
 ---
 
@@ -57,17 +59,17 @@ php -v
 adduser dev
 ```
 
-(Optional, tapi aman):
+(Optional, aman):
 
 ```bash
 usermod -aG sudo dev
 ```
 
-📌 Shell default otomatis **/bin/bash** → sesuai kebutuhan.
+📌 Shell default otomatis **/bin/bash**.
 
 ---
 
-## 4️⃣ Install Composer **SEBAGAI USER DEV** (BASH)
+## 4️⃣ Install Composer **SEBAGAI USER DEV**
 
 Masuk ke user:
 
@@ -80,14 +82,11 @@ whoami
 
 ---
 
-### 🔹 Install Composer Local User
+### 🔹 Install Composer Lokal (User Dev, BASH)
 
 ```bash
 cd ~
 curl -sS https://getcomposer.org/installer | php
-```
-
-```bash
 mkdir -p ~/.local/bin
 mv composer.phar ~/.local/bin/composer
 chmod +x ~/.local/bin/composer
@@ -95,21 +94,19 @@ chmod +x ~/.local/bin/composer
 
 ---
 
-### 🔹 Set PATH Composer (BASH USER)
-
-Edit `.bashrc`:
+### 🔹 Set PATH Composer di `.bashrc` (User Dev)
 
 ```bash
 nano ~/.bashrc
 ```
 
-Tambahkan di **baris paling bawah**:
+Tambahkan di baris paling bawah:
 
 ```bash
 export PATH="$HOME/.local/bin:$HOME/.config/composer/vendor/bin:$PATH"
 ```
 
-Reload:
+Reload `.bashrc`:
 
 ```bash
 source ~/.bashrc
@@ -154,7 +151,7 @@ cd belajar-laravel
 php artisan serve
 ```
 
-Akses:
+Akses di:
 
 ```
 http://localhost:8000
@@ -175,7 +172,7 @@ whoami
 
 # 🔁 CARA PAKAI SEHARI-HARI (LOGIN ROOT)
 
-## Jalankan Composer / Laravel dari Root
+Jalankan Composer / Laravel dari Root:
 
 ```bash
 su - dev -c "composer install"
@@ -191,12 +188,12 @@ su - dev -c "php artisan serve"
 
 ---
 
-## 🔥 OPSIONAL (BIAR ENAK): Alias di Root
+## 🔥 OPSIONAL: Alias di Root
 
 Edit:
 
 ```bash
-nano /root/.zshrc   # atau ~/.bashrc kalau root pakai bash
+nano /root/.bashrc  # karena root pakai bash
 ```
 
 Tambah:
@@ -210,18 +207,16 @@ alias artisan='su - dev -c php artisan'
 Reload:
 
 ```bash
-source /root/.zshrc
+source /root/.bashrc
 ```
 
-Sekarang:
+Sekarang bisa:
 
 ```bash
 composer install
 laravel new test
 artisan serve
 ```
-
-😎 Root rasa user, tapi **aman & rapi**.
 
 ---
 
@@ -237,7 +232,7 @@ artisan serve
 # 🧠 RINGKASAN AKHIR
 
 ```text
-Root  → PHP, apt, system
+Root  → PHP 8.3, apt, system
 Dev   → Composer, Laravel
 Shell → bash (dev)
 PATH  → ~/.local/bin + ~/.config/composer/vendor/bin
