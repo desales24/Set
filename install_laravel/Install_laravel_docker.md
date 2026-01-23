@@ -1,33 +1,37 @@
-### **1. Persiapan Awal**
+### **Langkah-langkah Membuat Proyek Laravel di Docker**
 
-Sebelum kita mulai, pastikan kamu sudah menginstal hal-hal berikut di sistem Ubuntu kamu:
+---
 
-* **Docker Desktop** (untuk manajemen container)
-* **Docker Compose** (untuk mengelola layanan-layanan yang berbeda dalam container)
-* **Composer** (hanya dibutuhkan jika ingin menginstal Composer secara lokal, tapi kita akan menggunakan Composer di dalam container)
+### **1. Persiapkan Docker dan Docker Compose**
 
-Jika Docker Desktop belum terpasang, kamu bisa mengunduhnya dari [Docker Desktop](https://www.docker.com/products/docker-desktop).
+Pertama, pastikan kamu memiliki **Docker** dan **Docker Compose** yang terinstal di sistem Ubuntu kamu.
 
-### **2. Menyiapkan Folder Proyek Laravel**
+Jika Docker belum terinstal, kamu bisa mengikuti [panduan instalasi Docker](https://docs.docker.com/engine/install/ubuntu/) di situs resmi Docker.
 
-Pertama, buat folder baru untuk proyek Laravel kamu di mesin lokal.
+Jika Docker Compose belum terinstal, kamu bisa mengikuti [panduan instalasi Docker Compose](https://docs.docker.com/compose/install/).
+
+---
+
+### **2. Membuat Folder untuk Proyek Laravel**
+
+Buat folder untuk proyek Laravel yang akan kita buat di dalam Docker. Misalnya, kita buat folder **`laravel-docker`**.
 
 ```bash
 mkdir ~/laravel-docker
 cd ~/laravel-docker
 ```
 
-Ini adalah direktori di mana semua file Docker dan Laravel akan disimpan.
+---
 
-### **3. Membuat `Dockerfile` untuk PHP 8.3 FPM dan Composer**
+### **3. Buat `Dockerfile` untuk PHP-FPM dan Composer**
 
-Buat file bernama **`Dockerfile`** di dalam folder proyek Laravel:
+Buat file `Dockerfile` di dalam folder proyek untuk mengonfigurasi PHP 8.3 FPM dan Composer.
 
 ```bash
 touch Dockerfile
 ```
 
-Isi `Dockerfile` dengan konfigurasi berikut:
+Isi file `Dockerfile` dengan konfigurasi berikut:
 
 ```dockerfile
 # Menggunakan PHP 8.3 FPM sebagai base image
@@ -60,22 +64,17 @@ RUN composer install
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 ```
 
-Penjelasan:
+---
 
-* **PHP 8.3 FPM** digunakan sebagai base image.
-* Dependensi yang diperlukan untuk Laravel (seperti `gd`, `zip`, dan `pdo_mysql`) diinstal.
-* Composer diinstal di dalam container untuk mengelola dependensi Laravel.
-* Mengatur hak akses untuk folder `storage` dan `bootstrap/cache` agar bisa ditulis oleh user `www-data` (web server).
+### **4. Buat `docker-compose.yml`**
 
-### **4. Membuat `docker-compose.yml`**
-
-Sekarang buat file **`docker-compose.yml`** di dalam folder yang sama:
+Selanjutnya, buat file `docker-compose.yml` untuk mengonfigurasi layanan **PHP-FPM**, **MySQL**, dan **Nginx** di dalam Docker.
 
 ```bash
 touch docker-compose.yml
 ```
 
-Isi **`docker-compose.yml`** dengan konfigurasi berikut:
+Isi file `docker-compose.yml` dengan konfigurasi berikut:
 
 ```yaml
 version: '3.8'
@@ -137,22 +136,18 @@ networks:
     driver: bridge
 ```
 
-Penjelasan:
+---
 
-* **`app`**: Layanan untuk PHP-FPM yang menjalankan aplikasi Laravel.
-* **`db`**: Layanan untuk MySQL yang digunakan oleh Laravel.
-* **`nginx`**: Layanan untuk Nginx yang melayani aplikasi Laravel.
+### **5. Buat Konfigurasi Nginx**
 
-### **5. Membuat Konfigurasi Nginx**
-
-Buat folder **`nginx`** dan file konfigurasi **`default.conf`** di dalam folder proyek.
+Buat folder `nginx` dan file **`default.conf`** untuk konfigurasi Nginx.
 
 ```bash
 mkdir nginx
 touch nginx/default.conf
 ```
 
-Isi **`nginx/default.conf`** dengan konfigurasi berikut:
+Isi file **`nginx/default.conf`** dengan konfigurasi Nginx berikut:
 
 ```nginx
 server {
@@ -179,14 +174,33 @@ server {
 }
 ```
 
+---
+
+### **6. Membuat Proyek Laravel dengan Composer**
+
+Sekarang, kita akan menggunakan **Composer** di dalam Docker untuk membuat proyek Laravel baru. Jalankan perintah berikut:
+
+```bash
+docker-compose run --rm app composer create-project --prefer-dist laravel/laravel projek
+```
+
 Penjelasan:
 
-* **Nginx** akan melayani aplikasi dari folder `public` milik Laravel.
-* Semua permintaan `.php` diteruskan ke PHP-FPM yang berjalan di container `app`.
+* Perintah ini akan menginstal **Laravel** di dalam folder `projek` di dalam proyek kamu.
 
-### **6. Menyiapkan `.env` untuk Laravel**
+Setelah perintah ini selesai, folder `projek` akan terisi dengan aplikasi Laravel yang baru.
 
-Buka file `.env` di proyek Laravel dan sesuaikan bagian **database** dengan pengaturan Docker yang baru:
+---
+
+### **7. Menyiapkan `.env` untuk Laravel**
+
+Sekarang kita perlu menyiapkan file `.env` untuk Laravel. Setelah proyek Laravel selesai dibuat, masuk ke dalam folder proyek:
+
+```bash
+cd projek
+```
+
+Buka file `.env` dan ubah konfigurasi database agar sesuai dengan Docker:
 
 ```env
 DB_CONNECTION=mysql
@@ -197,87 +211,113 @@ DB_USERNAME=laravel_user
 DB_PASSWORD=password
 ```
 
-### **7. Membuat Proyek Laravel dengan Composer**
+* **`DB_HOST`** harus diset ke nama service `db` yang ada di dalam Docker Compose (`db`).
+* **`DB_USERNAME`** dan **`DB_PASSWORD`** sesuai dengan yang telah kita atur di konfigurasi MySQL pada Docker Compose.
 
-Sekarang saatnya untuk membuat proyek Laravel baru. Jalankan perintah berikut:
+---
 
-```bash
-docker-compose run --rm app composer create-project --prefer-dist laravel/laravel projek
-```
+### **8. Menjalankan Layanan Docker**
 
-Penjelasan:
-
-* **`docker-compose run --rm app`**: Menjalankan perintah `composer create-project` di dalam container `app` yang menggunakan PHP-FPM.
-* **`projek`**: Nama folder di mana Laravel akan diinstal. Folder ini akan dibuat secara otomatis.
-
-Setelah perintah selesai, **folder `projek`** akan ada di dalam direktori proyek lokal kamu.
-
-### **8. Menjalankan Semua Layanan**
-
-Setelah proyek Laravel selesai dibuat, jalankan semua layanan (PHP, MySQL, Nginx) dengan perintah:
+Sekarang, jalankan semua layanan Docker dengan perintah berikut:
 
 ```bash
 docker-compose up -d
 ```
 
-Perintah ini akan:
+Perintah ini akan menjalankan:
 
-* Membuat dan menjalankan container untuk **PHP**, **MySQL**, dan **Nginx**.
-* **Nginx** akan melayani aplikasi Laravel di port `8080`.
+* **PHP-FPM** untuk menjalankan Laravel.
+* **MySQL** sebagai database.
+* **Nginx** untuk melayani aplikasi Laravel.
 
-### **9. Akses Laravel di Browser**
+---
 
-Sekarang, kamu dapat mengakses aplikasi Laravel di browser melalui:
+### **9. Akses Aplikasi Laravel di Browser**
+
+Setelah Docker berjalan, kamu bisa mengakses aplikasi Laravel di browser dengan mengunjungi:
 
 ```
 http://localhost:8080
 ```
 
-Jika semuanya berjalan dengan benar, kamu akan melihat halaman **Welcome to Laravel**.
+Jika semuanya berhasil, kamu akan melihat halaman **Welcome to Laravel**.
+
+---
 
 ### **10. Menjalankan Migrasi Database**
 
-Untuk menjalankan migrasi database (misalnya membuat tabel-tabel yang diperlukan oleh Laravel), kamu harus masuk ke dalam container PHP dan menjalankan perintah Artisan.
-
-Masuk ke dalam container `app`:
+Setelah berhasil menjalankan Laravel, kamu bisa menjalankan migrasi untuk membuat tabel di database. Masuk ke dalam container `app` dengan perintah berikut:
 
 ```bash
 docker-compose exec app bash
 ```
 
-Kemudian, jalankan perintah migrasi:
+Kemudian, jalankan migrasi database:
 
 ```bash
 php artisan migrate
 ```
 
-Ini akan membuat tabel di database MySQL yang sudah kamu konfigurasikan.
+---
 
-### **11. Menghentikan dan Menghapus Container**
+### **11. Menginstal Filament (Admin Panel)**
 
-Jika kamu selesai dan ingin menghentikan semua container, jalankan:
+Setelah Laravel berjalan, kita akan menginstal **Filament** untuk membuat admin panel.
 
-```bash
-docker-compose down
+1. Masuk ke dalam container `app` (jika belum masuk):
+
+   ```bash
+   docker-compose exec app bash
+   ```
+
+2. Instal Filament dengan Composer:
+
+   ```bash
+   composer require filament/filament
+   ```
+
+3. Publikasikan konfigurasi dan file assets Filament:
+
+   ```bash
+   php artisan filament:install
+   ```
+
+4. Buat super admin (jika perlu):
+
+   ```bash
+   php artisan make:filament-user
+   ```
+
+Masukkan **email** dan **password** untuk akun admin.
+
+---
+
+### **12. Akses Admin Panel Filament**
+
+Sekarang kamu bisa mengakses **panel admin Filament** di:
+
+```
+http://localhost:8080/admin
 ```
 
-Jika kamu ingin menghapus volume (termasuk data MySQL), gunakan:
+Login menggunakan email dan password yang kamu buat saat menjalankan perintah `php artisan make:filament-user`.
 
-```bash
-docker-compose down -v
-```
+---
 
-### **Ringkasan Langkah-langkah**:
+### **Ringkasan Langkah-langkah**
 
-1. **Siapkan folder proyek** (`~/laravel-docker`).
+1. **Buat folder proyek Laravel** (`~/laravel-docker`).
 2. **Buat Dockerfile** untuk PHP 8.3 FPM dan Composer.
-3. **Buat `docker-compose.yml`** untuk PHP-FPM, MySQL, dan Nginx.
-4. **Konfigurasi Nginx** di `nginx/default.conf`.
-5. **Sesuaikan file `.env` Laravel** untuk koneksi ke MySQL.
-6. **Buat proyek Laravel** dengan Composer di dalam container Docker.
-7. **Jalankan Docker** untuk menjalankan PHP, MySQL, dan Nginx.
-8. **Akses aplikasi Laravel** di `http://localhost:8080`.
-9. **Menjalankan migrasi database** menggunakan Artisan.
-10. **Hentikan dan hapus container** jika sudah selesai.
+3. **Buat file `docker-compose.yml`** untuk PHP-FPM, MySQL, dan Nginx.
+4. **Buat file konfigurasi Nginx** untuk Laravel.
+5. **Buat proyek Laravel** dengan Composer di dalam Docker.
+6. **Sesuaikan file `.env` Laravel** untuk database Docker.
+7. **Jalankan Docker** menggunakan `docker-compose up -d`.
+8. **Akses Laravel** di `http://localhost:8080`.
+9. **Menjalankan migrasi** menggunakan `php artisan migrate`.
+10. **Instal Filament** untuk membuat admin panel.
+11. **Akses panel admin Filament** di `http://localhost:8080/admin`.
 
-Dengan langkah-langkah di atas, kamu bisa mengembangkan aplikasi Laravel di dalam **Docker** dengan PHP 8.3 FPM, MySQL, dan Nginx.
+---
+
+Dengan langkah-langkah ini, kamu sekarang memiliki **Laravel** yang berjalan di **Docker** dengan **Filament Admin Panel**. 
